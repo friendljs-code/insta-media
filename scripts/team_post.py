@@ -6,7 +6,7 @@
 # - 오늘(KST) 날짜 폴더의 manifest.json에 있고 factcheck=true, skip이 아닌 세트만 게시. 지난 날짜는 절대 안 올림.
 # - 중복 방지: @friendljs 최근 게시물 캡션을 API로 읽어 같은 캡션이 이미 있으면 건너뜀(누가 올렸든 감지).
 #   개인 쪽 ig_queue.py도 같은 방법으로 팀이 올린 것을 건너뛴다.
-# - 한 번 실행에 최대 1편, 팀 쪽 하루 최대 TEAM_DAILY_MAX편, 마지막 게시 뒤 MIN_GAP_MIN분 안에는 안 올림.
+# - 한 번 실행에 최대 1편 × 하루 3회(TEAM_HOURS) = 하루 최대 3편, 마지막 게시 뒤 MIN_GAP_MIN분 안에는 안 올림.
 # - 개인 게시 시각(정각~:59)과 22시 이후 일괄 게시 시간에는 실행하지 않음.
 #
 # 필요: 환경 변수 IG_TOKEN, 네트워크 허용 graph.instagram.com · raw.githubusercontent.com
@@ -18,8 +18,8 @@ RAW = 'https://raw.githubusercontent.com/friendljs-code/insta-media/main'
 TOK = os.environ.get('IG_TOKEN', '')
 KST = datetime.timezone(datetime.timedelta(hours=9))
 PERSONAL_SLOTS = (8, 9, 11, 12, 13, 15, 18, 19, 20, 21)  # 개인 계정 게시 시각(KST, 매시 10분 전후)
-TEAM_HOURS = (10, 14, 16, 17)  # 팀 쪽이 돌아도 되는 시각(개인 시각과 겹치지 않음)
-TEAM_DAILY_MAX = 3
+TEAM_HOURS = (10, 14, 17)  # 팀 쪽이 돌아도 되는 시각(개인 시각과 겹치지 않음). 한 번에 1편이라 하루 최대 3편이 시각 수로 보장됨
+TEAM_DAILY_MAX = 3  # 보조 한도(_posted/team.json은 push가 성공해야 다음 실행에 남음)
 MIN_GAP_MIN = 45
 LEDGER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '_posted', 'team.json')
 
